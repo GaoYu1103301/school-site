@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>麻阳民族中学服务中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: sans-serif;
+            background: #fff;
+        }
+        .page-wrap {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+            padding-bottom: 60px;
+        }
+        /* 登录页样式 */
+        #page-login {
+            display: block;
+            background: #f0f4f9;
+            padding: 40px 25px;
+        }
+        .login-box {margin-top: 60px;}
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 10px;
+        }
+        .login-subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .login-input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #bcd4f2;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+        }
+        .login-input.readonly {background: #eef5fd; color: #666;}
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .login-agreement {
+            text-align: center;
+            font-size: 12px;
+            color: #555;
+            margin-top: 20px;
+        }
+        .login-agreement span {color: #0066cc; cursor: pointer;}
+
+        /* 弹窗通用样式 */
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .modal-box {
+            width: 340px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        .modal-title {
+            font-size: 24px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .btn-main {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .shake {animation: shake 0.3s ease-in-out 3;}
+        @keyframes shake {
+            0%,100%{transform: translateX(0);}
+            25%{transform: translateX(-6px);}
+            50%{transform: translateX(6px);}
+            75%{transform: translateX(-6px);}
+        }
+
+        /* 首页样式 */
+        #page-home {background: #e6f2ff; padding: 15px;}
+        .home-title {
+            text-align: center;
+            font-size: 34px;
+            margin-top: 20px;
+            letter-spacing: 2px;
+        }
+        .home-subtitle {
+            text-align: center;
+            color: #666;
+            margin: 10px 0 20px;
+        }
+        .banner-box {
+            width: 100%;
+            height: 220px;
+            border: 1px dashed #999;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .banner-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .school-desc {
+            width: 92%;
+            margin: 20px auto 0;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        .school-desc h3 {margin: 18px 0 8px;}
+        .school-desc ul {padding-left: 1.5em;}
+
+        /* 缴费页样式 */
+        #page-pay {background: #eee; padding: 30px 20px; position: relative;}
+        .status-panel {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.65);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .pay-title {font-size: 30px; font-weight: bold; margin-bottom: 20px;}
+        .pay-code-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .copy-btn {
+            background: #222;
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .tip-copy {color: green; margin-top: 10px; display: none;}
+        .service-container {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        .service-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .service-item {
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .service-item.active {background: #e6f2ff; border-color: #6699cc;}
+        .service-right {
+            flex: 1;
+            min-height: 220px;
+            border: 1px dashed #999;
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .service-right img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+        }
+        .service-desc {margin-top: 15px; font-size: 14px; line-height: 1.7;}
+
+        /* 发现页视频样式 */
+        #page-find {background: #444; padding: 15px 20px;}
+        .video-wrap {
+            width: 100%;
+            height: 320px;
+            margin: 40px 0 15px;
+            background: #000;
+        }
+        .video-wrap video {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .video-text {text-align: center; color: #fff; font-size: 16px;}
+
+        /* 我的页面样式 */
+        #page-mine {background: #f5f5f5; padding: 30px 20px;}
+        .mine-header {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .mine-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #6699cc;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .mine-menu {background: #fff; border-radius: 10px; overflow: hidden;}
+        .mine-item {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+        .mine-logout {
+            width: 100%;
+            padding: 14px;
+            background: #dd4444;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+
+        /* 底部导航 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: #fff;
+            display: none;
+        }
+        .tab-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            color: #888;
+            cursor: pointer;
+        }
+        .tab-btn.active {color: #000; font-weight: 500;}
+    </style>
+</head>
+<body>
+    <!-- 弹窗区域 -->
+    <div class="mask" id="mask-info">
+        <div class="modal-box">
+            <div class="modal-title">确认信息</div>
+            <div style="line-height:2.2;margin-bottom:20px;">
+                姓名：<span id="confirmName"></span><br>
+                性别：男<br>
+                身份证：41****20090701****
+            </div>
+            <button class="btn-main" onclick="doEnter()">确认无误</button>
+        </div>
+    </div>
+    <div class="mask" id="mask-agreement">
+        <div class="modal-box">
+            <div class="modal-title">用户协议</div>
+            <div style="max-height:300px;overflow-y:auto;margin-bottom:20px;font-size:14px;line-height:1.8;">
+                本网站仅为演示用途，请勿填写真实隐私信息。使用即代表同意本协议。
+            </div>
+            <button class="btn-main" onclick="closeAgreement()">已阅读</button>
+        </div>
+    </div>
+    <div class="mask" id="mask-success">
+        <div class="modal-box">
+            <div class="modal-title">登录成功</div>
+            <button class="btn-main" onclick="closeSuccess()">确定</button>
+        </div>
+    </div>
+
+    <!-- 登录页面 -->
+    <div class="page-wrap" id="page-login">
+        <div class="login-box">
+            <h2 class="login-title">学生登录</h2>
+            <p class="login-subtitle">麻阳民族中学服务中心</p>
+            <input class="login-input readonly" value="高二（4）班，已自动识别" readonly>
+            <input class="login-input" id="input-name" placeholder="请输入学生姓名">
+            <button class="login-btn" onclick="doVerify()">登录</button>
+            <p class="login-agreement">
+                登录即表示您已阅读并同意 <span onclick="openAgreement()">《用户协议》</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- 首页 -->
+    <div class="page-wrap" id="page-home">
+        <h1 class="home-title">麻阳民族中学服务中心</h1>
+        <p class="home-subtitle">欢迎进入学校综合服务平台</p>
+        <div class="banner-box">
+            <img src="school_banner.jpg" alt="校园图">
+        </div>
+        <div class="school-desc">
+            <p>麻阳民族中学是本地公办完全中学，办学历史悠久，特色鲜明。</p>
+            <h3>一、基础概况</h3>
+            <ul>
+                <li>校园占地67亩，教职工281人，学生3200余人。</li>
+            </ul>
+            <h3>二、办学特色</h3>
+            <ul>
+                <li>国防教育、体艺特长为核心特色。</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 缴费页面 -->
+    <div class="page-wrap" id="page-pay">
+        <div class="status-panel">
+            <div>时间：<span id="realTime">--</span></div>
+            <div>稳定率：<span id="siteRate">--</span></div>
+        </div>
+        <h2 class="pay-title">学生缴费中心</h2>
+        <div class="pay-code-box">
+            <span>缴费编码：<span id="codeText">--</span></span>
+            <button class="copy-btn" id="copyBtn">复制编码</button>
+        </div>
+        <div class="tip-copy" id="copyTip">复制成功</div>
+        <div class="service-container">
+            <div class="service-left">
+                <div class="service-item active" data-type="card" onclick="selectService(this)">饭卡充值</div>
+                <div class="service-item" data-type="fee" onclick="selectService(this)">杂费充值</div>
+                <div class="service-item" data-type="service" onclick="selectService(this)">服务收费</div>
+            </div>
+            <div class="service-right" id="serviceImageBox">
+                <img src="qrcode_card.jpg" alt="二维码">
+            </div>
+        </div>
+        <p class="service-desc">点击对应服务，扫码完成缴费。</p>
+    </div>
+
+    <!-- 发现页面 -->
+    <div class="page-wrap" id="page-find">
+        <h1 style="text-align:center;color:#fff;margin:10px 0;">发现</h1>
+        <div class="video-wrap">
+            <video src="school_video.mp4" controls muted></video>
+        </div>
+        <p class="video-text">学校宣传视频</p>
+    </div>
+
+    <!-- 我的页面 -->
+    <div class="page-wrap" id="page-mine">
+        <div class="mine-header">
+            <div class="mine-avatar">学</div>
+            <div>
+                <h3 id="mineUserName">张德</h3>
+                <p>高二（4）班 | 学生账号</p>
+            </div>
+        </div>
+        <div class="mine-menu">
+            <div class="mine-item"><span>缴费记录</span><span>></span></div>
+            <div class="mine-item"><span>饭卡余额查询</span><span>></span></div>
+            <div class="mine-item"><span>修改密码</span><span>></span></div>
+        </div>
+        <button class="mine-logout" id="logoutBtn">退出登录</button>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="tab-bar">
+        <div class="tab-item">
+            <button class="tab-btn active" onclick="switchTab(this,'page-home')">首页</button>
+        </div>
+        <div class="tab-item">
+            <button class="tab-btn" onclick="switchTab(this,'page-pay')">缴费</button>
+        </div>
+        <div class="tab-item">
+            <button class="tab-btn" onclick="switchTab(this,'page-find')">发现</button>
+        </div>
+        <div class="tab-item">
+            <button class="tab-btn" onclick="switchTab(this,'page-mine')">我的</button>
+        </div>
+    </div>
+
+    <!-- JS 脚本 -->
+    <script>
+        let currentCode = "";
+        const tabBar = document.querySelector('.tab-bar');
+
+        // 页面切换
+        function switchTab(btn, pageId){
+            document.querySelectorAll('.page-wrap').forEach(p=>p.style.display='none');
+            document.getElementById(pageId).style.display='block';
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            if(pageId === 'page-pay'){
+                initTimeRate();
+                randomCode();
+            }
+        }
+
+        // 协议弹窗开关
+        function openAgreement(){document.getElementById('mask-agreement').style.display='flex';}
+        function closeAgreement(){document.getElementById('mask-agreement').style.display='none';}
+
+        // 登录校验
+        function doVerify(){
+            let name = document.getElementById('input-name').value.trim();
+            if(!name){
+                document.getElementById('input-name').classList.add('shake');
+                setTimeout(()=>document.getElementById('input-name').classList.remove('shake'),900);
+                return;
+            }
+            document.getElementById('confirmName').innerText = name;
+            document.getElementById('mineUserName').innerText = name;
+            document.getElementById('mask-info').style.display='flex';
+        }
+        function doEnter(){
+            document.getElementById('mask-info').style.display='none';
+            document.getElementById('mask-success').style.display='flex';
+        }
+        function closeSuccess(){
+            document.getElementById('mask-success').style.display='none';
+            document.getElementById('page-login').style.display='none';
+            document.getElementById('page-home').style.display='block';
+            tabBar.style.display='flex';
+        }
+
+        // 退出登录
+        document.getElementById('logoutBtn').addEventListener('click',()=>{
+            document.querySelectorAll('.page-wrap').forEach(p=>p.style.display='none');
+            document.getElementById('page-login').style.display='block';
+            document.getElementById('input-name').value='';
+            tabBar.style.display='none';
+        });
+
+        // 生成缴费编码：大写A + 年月日时分
+        function randomCode(){
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth()+1).padStart(2,'0');
+            const day = String(d.getDate()).padStart(2,'0');
+            const h = String(d.getHours()).padStart(2,'0');
+            const min = String(d.getMinutes()).padStart(2,'0');
+            currentCode = 'A' + y + m + day + h + min;
+            document.getElementById('codeText').innerText = currentCode;
+        }
+
+        // 复制编码
+        document.getElementById('copyBtn').addEventListener('click',()=>{
+            let inp = document.createElement('input');
+            inp.value = currentCode;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            document.getElementById('copyTip').style.display='block';
+            setTimeout(()=>document.getElementById('copyTip').style.display='none',1500);
+        });
+
+        // 切换二维码图片
+        function selectService(el){
+            document.querySelectorAll('.service-item').forEach(i=>i.classList.remove('active'));
+            el.classList.add('active');
+            let type = el.dataset.type;
+            let box = document.getElementById('serviceImageBox');
+            switch(type){
+                case 'card':
+                    box.innerHTML = '<img src="qrcode_card.jpg" alt="二维码">';
+                    break;
+                case 'fee':
+                    box.innerHTML = '<img src="qrcode_fee.jpg" alt="二维码">';
+                    break;
+                case 'service':
+                    box.innerHTML = '<img src="qrcode_service.jpg" alt="二维码">';
+                    break;
+            }
+        }
+
+        // 实时时间 + 模拟稳定率
+        function initTimeRate(){
+            setInterval(()=>{
+                let d = new Date();
+                let h = String(d.getHours()).padStart(2,'0');
+                let m = String(d.getMinutes()).padStart(2,'0');
+                let s = String(d.getSeconds()).padStart(2,'0');
+                document.getElementById('realTime').innerText = `${h}:${m}:${s}`;
+                let rate = (98 + Math.random()*2).toFixed(1) + '%';
+                document.getElementById('siteRate').innerText = rate;
+            },1000);
+        }
+    </script>
+</body>
+</html>
